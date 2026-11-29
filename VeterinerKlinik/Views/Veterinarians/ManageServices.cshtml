@@ -1,0 +1,38 @@
+﻿@model VeterinerKlinik.ViewModels.VeterinarianServicesViewModel
+
+<h2>Hizmet Eşleştirme</h2>
+
+<h4>@Model.VeterinarianName</h4>
+
+<p>Veterinerin verebileceği hizmetleri seçiniz.</p>
+
+<form asp-action="ManageServices" method="post">
+
+    <input type="hidden" asp-for="VeterinarianId" />
+
+    @foreach (var service in Model.AvailableServices)
+    {
+        <div class="form-check mb-2">
+            <input type="checkbox"
+                   class="form-check-input"
+                   name="selectedServiceIds"
+                   value="@service.Id"
+                   checked="@Model.SelectedServiceIds.Contains(service.Id)"
+                   id="service_@service.Id" />
+
+            <label class="form-check-label"
+                   for="service_@service.Id">
+                @service.Name
+            </label>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">
+        Kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri Dön
+    </a>
+
+</form>

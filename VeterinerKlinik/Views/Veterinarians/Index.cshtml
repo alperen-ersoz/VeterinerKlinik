@@ -1,0 +1,58 @@
+@model IEnumerable<VeterinerKlinik.Models.Veterinarian>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.Specialty)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Biography)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.User.FirstName @item.User.LastName</td>
+                <td>@item.User.Email</td>
+
+                <td>
+                    @Html.DisplayFor(model => item.Specialty)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Biography)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.IsActive)
+                </td>
+
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    | <a asp-action="ManageServices"
+                         asp-route-id="@item.Id">Hizmetleri Yönet</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
