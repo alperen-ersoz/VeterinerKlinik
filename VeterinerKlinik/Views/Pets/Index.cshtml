@@ -12,7 +12,7 @@
 <table class="table">
     <thead>
         <tr>
-
+            <th>Fotoğraf</th>
             <th>
                 @Html.DisplayNameFor(model => model.Name)
             </th>
@@ -35,33 +35,47 @@
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Species)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Breed)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.BirthDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Weight)
-            </td>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.PhotoPath))
+                    {
+                        <img src="@Url.Action("Photo", "Pets", new { id = item.Id })"
+                             alt="@item.Name"
+                             style="width:80px; height:80px; object-fit:cover;"
+                             class="rounded" />
+                    }
+                    else
+                    {
+                        <span class="text-muted">Fotoğraf yok</span>
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Name)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Species)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Breed)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.BirthDate)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.Weight)
+                </td>
 
-            <td>
-                @Html.DisplayFor(model => item.IsActive)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
+                <td>
+                    @Html.DisplayFor(model => item.IsActive)
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

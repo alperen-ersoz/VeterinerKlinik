@@ -1,0 +1,70 @@
+﻿@model IEnumerable<VeterinerKlinik.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<h2>Randevularım</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Yeni Randevu Oluştur
+    </a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Hayvan</th>
+            <th>Hizmet</th>
+            <th>Veteriner</th>
+            <th>Tarih ve Saat</th>
+            <th>Süre</th>
+            <th>Ücret</th>
+            <th>Durum</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Pet.Name</td>
+                <td>@item.Service.Name</td>
+                <td>
+                    @item.Veterinarian.User.FirstName
+                    @item.Veterinarian.User.LastName
+                </td>
+                <td>
+                    @item.StartDateTime.ToString("dd.MM.yyyy HH:mm")
+                </td>
+                <td>@item.DurationMinutes dk</td>
+                <td>@item.Price.ToString("F2") TL</td>
+                <td>
+                    @switch (item.Status.ToString())
+                    {
+                        case "Pending":
+                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            break;
+
+                        case "Approved":
+                            <span class="badge bg-success">Onaylandı</span>
+                            break;
+
+                        case "Rejected":
+                            <span class="badge bg-danger">Reddedildi</span>
+                            break;
+
+                        case "Completed":
+                            <span class="badge bg-primary">Tamamlandı</span>
+                            break;
+
+                        case "Cancelled":
+                            <span class="badge bg-secondary">İptal Edildi</span>
+                            break;
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

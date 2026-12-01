@@ -1,0 +1,93 @@
+﻿@model VeterinerKlinik.ViewModels.AppointmentCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Randevu";
+}
+
+<h2>Yeni Randevu Oluştur</h2>
+
+<form asp-action="Create" method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="form-group mb-3">
+        <label asp-for="PetId">Evcil Hayvan</label>
+        <select asp-for="PetId"
+                asp-items="ViewBag.PetId"
+                class="form-select">
+            <option value="">Hayvan seçiniz</option>
+        </select>
+        <span asp-validation-for="PetId"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="ServiceId">Hizmet</label>
+        <select asp-for="ServiceId"
+                asp-items="ViewBag.ServiceId"
+                class="form-select">
+            <option value="">Hizmet seçiniz</option>
+        </select>
+        <span asp-validation-for="ServiceId"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="VeterinarianId">Veteriner</label>
+        <select asp-for="VeterinarianId"
+                asp-items="ViewBag.VeterinarianId"
+                class="form-select">
+            <option value="">Veteriner seçiniz</option>
+        </select>
+        <span asp-validation-for="VeterinarianId"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="StartDateTime">Tarih ve Saat</label>
+        <input asp-for="StartDateTime"
+               type="datetime-local"
+               class="form-control" />
+        <span asp-validation-for="StartDateTime"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Randevu Oluştur
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri Dön
+    </a>
+
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $("#ServiceId").change(function () {
+            var serviceId = $(this).val();
+            var dropdown = $("#VeterinarianId");
+
+            dropdown.empty();
+            dropdown.append(new Option("Veteriner seçiniz", ""));
+
+            if (!serviceId) return;
+
+            $.get('@Url.Action("GetVeterinarians", "Appointments")',
+                { serviceId: serviceId },
+                function (data) {
+                    if ($("#ServiceId").val() !== serviceId) return;
+
+                    $.each(data, function (i, vet) {
+                        dropdown.append(new Option(vet.name, vet.id));
+                    });
+                });
+        });
+    </script>
+}
+}
