@@ -1,0 +1,43 @@
+﻿@model VeterinerKlinik.ViewModels.AppointmentEditViewModel
+
+<h2>Randevu Düzenle</h2>
+
+<div class="alert alert-info">
+    Randevu tarihi değiştirildiğinde tekrar onay
+    alınması gerekecektir.
+</div>
+
+<form asp-action="Edit" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="StartDateTime">
+            Yeni Tarih ve Saat
+        </label>
+
+        <input asp-for="StartDateTime"
+               type="datetime-local"
+               class="form-control" />
+
+        <span asp-validation-for="StartDateTime"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri Dön
+    </a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

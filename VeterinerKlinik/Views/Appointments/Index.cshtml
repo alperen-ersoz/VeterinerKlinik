@@ -6,6 +6,20 @@
 
 <h2>Randevularım</h2>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
 <p>
     <a asp-action="Create" class="btn btn-primary">
         Yeni Randevu Oluştur
@@ -22,6 +36,7 @@
             <th>Süre</th>
             <th>Ücret</th>
             <th>Durum</th>
+            <th>İşlemler</th>
         </tr>
     </thead>
 
@@ -62,6 +77,27 @@
                         case "Cancelled":
                             <span class="badge bg-secondary">İptal Edildi</span>
                             break;
+                    }
+                </td>
+                <td>
+                    @if (item.StartDateTime > DateTime.Now &&
+                        (item.Status == VeterinerKlinik.Models.AppointmentStatus.Pending ||
+                         item.Status == VeterinerKlinik.Models.AppointmentStatus.Approved))
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id"
+                           class="btn btn-outline-primary btn-sm mb-1">
+                            Düzenle
+                        </a>
+                        <form asp-action="Cancel" method="post"
+                              onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+
+                            <input type="hidden" name="id" value="@item.Id" />
+
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                İptal Et
+                            </button>
+                        </form>
                     }
                 </td>
             </tr>

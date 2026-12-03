@@ -113,6 +113,80 @@ public class AppointmentsController : Controller
 
         return Json(veterinarians);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a =>
+                a.Id == id &&
+                a.Pet.OwnerId == CurrentUserId);
+
+        if (appointment == null)
+            return NotFound();
+
+        if (appointment.StartDateTime <= DateTime.Now ||
+            (appointment.Status != AppointmentStatus.Pending &&
+             appointment.Status != AppointmentStatus.Approved))
+        {
+            return BadRequest("Bu randevu düzenlenemez.");
+        }
+
+        var model = new AppointmentEditViewModel
+        {
+            Id = appointment.Id,
+            StartDateTime = appointment.StartDateTime
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+    AppointmentEditViewModel model)
+    {
+        if (ModelState.IsValid)
+        {
+            var result = await _appointmentService
+                .RescheduleAppointmentAsync(
+                    model.Id,
+                    CurrentUserId,
+                    model.StartDateTime);
+
+            if (result.Success)
+            {
+                TempData["Success"] = result.Message;
+                return RedirectToAction(nameof(Index));
+            }
+
+            ModelState.AddModelError(
+                string.Empty, result.Message);
+        }
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var result = await _appointmentService.ChangeStatusAsync(
+            id,
+            AppointmentStatus.Cancelled,
+            User);
+
+        if (result.Success)
+        {
+            TempData["Success"] = result.Message;
+        }
+        else
+        {
+            TempData["Error"] = result.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
     public async Task<IActionResult> Index()
     {
         var appointments = await _context.Appointments

@@ -3,6 +3,7 @@ using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
 using System.Data;
 using Microsoft.Data.SqlClient;
+using System.Security.Claims;
 
 namespace VeterinerKlinik.Services;
 
@@ -15,11 +16,13 @@ public class AppointmentService
         _context = context;
     }
     public async Task<string?> ValidateAppointmentAsync(
-    string ownerId,
-    int petId,
-    int serviceId,
-    int veterinarianId,
-    DateTime startDateTime)
+      string ownerId,
+      int petId,
+      int serviceId,
+      int veterinarianId,
+      DateTime startDateTime,
+      int? excludedAppointmentId = null,
+      int? durationOverride = null)
     {
         var pet = await _context.Pets
             .FirstOrDefaultAsync(p =>
@@ -56,7 +59,7 @@ public class AppointmentService
             return "Geçmiş tarihe randevu alınamaz.";
 
         var endDateTime = startDateTime.AddMinutes(
-    service.DurationMinutes);
+        durationOverride ?? service.DurationMinutes);
 
         var startTime = TimeOnly.FromDateTime(startDateTime);
         var endTime = TimeOnly.FromDateTime(endDateTime);
@@ -78,6 +81,8 @@ public class AppointmentService
         }
         bool hasConflict = await _context.Appointments
     .AnyAsync(a =>
+    (!excludedAppointmentId.HasValue ||
+ a.Id != excludedAppointmentId.Value) &&
        (a.VeterinarianId == veterinarianId ||
  a.PetId == petId) &&
         a.Status != AppointmentStatus.Rejected &&
@@ -148,6 +153,168 @@ public class AppointmentService
         catch (SqlException ex) when (ex.Number == 1205)
         {
             return (false, "Eşzamanlı işlem nedeniyle randevu oluşturulamadı. Tekrar deneyiniz.", null);
+        }
+    }
+    private static bool CanChangeStatus(
+    AppointmentStatus currentStatus,
+    AppointmentStatus newStatus)
+    {
+        return (currentStatus, newStatus) switch
+        {
+            (AppointmentStatus.Pending,
+             AppointmentStatus.Approved) => true,
+
+            (AppointmentStatus.Pending,
+             AppointmentStatus.Rejected) => true,
+
+            (AppointmentStatus.Pending,
+             AppointmentStatus.Cancelled) => true,
+
+            (AppointmentStatus.Approved,
+             AppointmentStatus.Completed) => true,
+
+            (AppointmentStatus.Approved,
+             AppointmentStatus.Cancelled) => true,
+
+            _ => false
+        };
+    }
+    public async Task<(bool Success, string Message)>
+    ChangeStatusAsync(
+        int appointmentId,
+        AppointmentStatus newStatus,
+        ClaimsPrincipal user,
+        string? examinationNote = null)
+    {
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (userId == null)
+            return (false, "Oturum bulunamadı.");
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
+
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return (false, "Randevu bulunamadı.");
+
+        bool isAdmin = user.IsInRole("Admin");
+
+        bool isAssignedVet =
+            user.IsInRole("Veterinarian") &&
+            appointment.Veterinarian.UserId == userId &&
+            appointment.Veterinarian.IsActive;
+
+        bool isOwner =
+            user.IsInRole("Member") &&
+            appointment.Pet.OwnerId == userId;
+
+        bool isAuthorized = newStatus switch
+        {
+            AppointmentStatus.Approved => isAdmin || isAssignedVet,
+            AppointmentStatus.Rejected => isAdmin || isAssignedVet,
+            AppointmentStatus.Cancelled => isAdmin || isOwner,
+            AppointmentStatus.Completed => isAssignedVet,
+            _ => false
+        };
+
+        if (!isAuthorized)
+            return (false, "Bu işlem için yetkiniz yok.");
+
+        if (!CanChangeStatus(appointment.Status, newStatus))
+            return (false, "Geçersiz randevu durum değişikliği.");
+
+        if ((newStatus == AppointmentStatus.Approved ||
+             newStatus == AppointmentStatus.Cancelled) &&
+            appointment.StartDateTime <= DateTime.Now)
+        {
+            return (false, "Başlamış randevuda bu işlem yapılamaz.");
+        }
+
+        if (newStatus == AppointmentStatus.Completed)
+        {
+            if (appointment.StartDateTime > DateTime.Now)
+                return (false, "Henüz başlamamış randevu tamamlanamaz.");
+
+            if (string.IsNullOrWhiteSpace(examinationNote))
+                return (false, "Muayene notu zorunludur.");
+
+            if (examinationNote.Length > 4000)
+                return (false, "Muayene notu 4000 karakteri aşamaz.");
+
+            appointment.ExaminationNote = examinationNote.Trim();
+        }
+
+        appointment.Status = newStatus;
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return (true, "Randevu durumu güncellendi.");
+    }
+    public async Task<(bool Success, string Message)>
+    RescheduleAppointmentAsync(
+        int appointmentId,
+        string ownerId,
+        DateTime newStartDateTime)
+    {
+        try
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            var appointment = await _context.Appointments
+                .Include(a => a.Pet)
+                .FirstOrDefaultAsync(a =>
+                    a.Id == appointmentId &&
+                    a.Pet.OwnerId == ownerId);
+
+            if (appointment == null)
+                return (false, "Randevu bulunamadı.");
+
+            if (appointment.Status != AppointmentStatus.Pending &&
+                appointment.Status != AppointmentStatus.Approved)
+            {
+                return (false, "Bu randevu düzenlenemez.");
+            }
+
+            if (appointment.StartDateTime <= DateTime.Now)
+                return (false, "Başlamış randevu düzenlenemez.");
+
+            var error = await ValidateAppointmentAsync(
+                ownerId,
+                appointment.PetId,
+                appointment.ServiceId,
+                appointment.VeterinarianId,
+                newStartDateTime,
+                appointment.Id,
+                appointment.DurationMinutes);
+
+            if (error != null)
+                return (false, error);
+
+            appointment.StartDateTime = newStartDateTime;
+            appointment.Status = AppointmentStatus.Pending;
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return (true, "Randevu güncellendi.");
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqlException { Number: 1205 })
+        {
+            return (false, "Eşzamanlı işlem oluştu. Tekrar deneyiniz.");
+        }
+        catch (SqlException ex) when (ex.Number == 1205)
+        {
+            return (false, "Eşzamanlı işlem oluştu. Tekrar deneyiniz.");
         }
     }
 }

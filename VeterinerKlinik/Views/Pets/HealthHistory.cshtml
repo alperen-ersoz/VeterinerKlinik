@@ -1,0 +1,111 @@
+﻿@model VeterinerKlinik.ViewModels.PetHealthHistoryViewModel
+
+<h2>@Model.PetName - Sağlık Geçmişi</h2>
+
+<h4 class="mt-4">Muayene Geçmişi</h4>
+
+@if (!Model.Appointments.Any())
+{
+    <p>Henüz muayene kaydı bulunmuyor.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Veteriner</th>
+                <th>Hizmet</th>
+                <th>Muayene Notu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Appointments)
+            {
+                <tr>
+                    <td>@item.StartDateTime.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @item.Veterinarian.User.FirstName
+                        @item.Veterinarian.User.LastName
+                    </td>
+                    <td>@item.Service.Name</td>
+                    <td>@item.ExaminationNote</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4 class="mt-4">Aşı Geçmişi</h4>
+
+@if (!Model.Vaccinations.Any())
+{
+    <p>Henüz aşı kaydı bulunmuyor.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Aşı Adı</th>
+                <th>Uygulama Tarihi</th>
+                <th>Sonraki Doz</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Vaccinations)
+            {
+                <tr>
+                    <td>@item.VaccineName</td>
+                    <td>@item.VaccinationDate.ToString("dd.MM.yyyy")</td>
+                    <td>@(item.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td>
+                        @if (!item.NextDoseDate.HasValue)
+                        {
+                            <span class="badge bg-secondary">
+                                Belirtilmemiş
+                            </span>
+                        }
+                        else
+                        {
+                            var today = DateOnly.FromDateTime(DateTime.Today);
+                            var remainingDays =
+                                item.NextDoseDate.Value.DayNumber - today.DayNumber;
+
+                            if (remainingDays < 0)
+                            {
+                                <span class="badge bg-danger">
+                                    @(-remainingDays) gün gecikmiş
+                                </span>
+                            }
+                            else if (remainingDays == 0)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Bugün
+                                </span>
+                            }
+                            else if (remainingDays <= 7)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    @remainingDays gün kaldı
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Planlandı
+                                </span>
+                            }
+                        }
+                    </td>
+                </tr>
+
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Geri Dön
+</a>

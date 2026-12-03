@@ -1,0 +1,55 @@
+@model VeterinerKlinik.Models.VaccinationRecord
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>VaccinationRecord</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group mb-3">
+                <label>Hayvan</label>
+                <input class="form-control"
+                       value="@ViewBag.PetName"
+                       readonly />
+            </div>
+            <div class="form-group">
+                <label asp-for="VaccineName" class="control-label"></label>
+                <input asp-for="VaccineName" class="form-control" />
+                <span asp-validation-for="VaccineName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="VaccinationDate" class="control-label"></label>
+                <input asp-for="VaccinationDate" type="date" class="form-control" />
+                <span asp-validation-for="VaccinationDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NextDoseDate" class="control-label"></label>
+                <input asp-for="NextDoseDate" type="date" class="form-control" />
+                <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Pet" class="control-label"></label>
+                <input asp-for="Pet" class="form-control" />
+                <span asp-validation-for="Pet" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

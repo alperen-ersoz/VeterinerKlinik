@@ -1,0 +1,118 @@
+﻿@using VeterinerKlinik.Models
+@model IEnumerable<Appointment>
+
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+}
+
+<h2>Randevu Yönetimi</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Hayvan</th>
+            <th>Sahibi</th>
+            <th>Veteriner</th>
+            <th>Hizmet</th>
+            <th>Tarih</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Pet.Name</td>
+                <td>
+                    @item.Pet.Owner.FirstName
+                    @item.Pet.Owner.LastName
+                </td>
+                <td>
+                    @item.Veterinarian.User.FirstName
+                    @item.Veterinarian.User.LastName
+                </td>
+                <td>@item.Service.Name</td>
+                <td>
+                    @item.StartDateTime.ToString("dd.MM.yyyy HH:mm")
+                </td>
+                <td>@item.Status</td>
+                <td>
+                    @if (item.Status == AppointmentStatus.Pending)
+                    {
+                        <form asp-action="ChangeStatus" method="post">
+                            <input type="hidden" name="id"
+                                   value="@item.Id" />
+
+                            @if (item.StartDateTime > DateTime.Now)
+                            {
+                                <button name="newStatus" value="Approved"
+                                        class="btn btn-success btn-sm">
+                                    Onayla
+                                </button>
+                            }
+
+                            <button name="newStatus" value="Rejected"
+                                    class="btn btn-danger btn-sm">
+                                Reddet
+                            </button>
+                        </form>
+                    }
+
+                    @if (item.Status == AppointmentStatus.Approved &&
+                         User.IsInRole("Veterinarian") &&
+                         item.StartDateTime <= DateTime.Now)
+                    {
+                        <form asp-action="ChangeStatus" method="post">
+                            <input type="hidden" name="id"
+                                   value="@item.Id" />
+
+                            <textarea name="examinationNote"
+                                      class="form-control mb-2"
+                                      placeholder="Muayene notu"
+                                      maxlength="4000"
+                                      required></textarea>
+
+                            <button name="newStatus" value="Completed"
+                                    class="btn btn-primary btn-sm">
+                                Muayeneyi Tamamla
+                            </button>
+                        </form>
+                    }
+
+                    @if (User.IsInRole("Admin") &&
+                         item.StartDateTime > DateTime.Now &&
+                         (item.Status == AppointmentStatus.Pending ||
+                          item.Status == AppointmentStatus.Approved))
+                    {
+                        <form asp-action="ChangeStatus" method="post"
+                              class="mt-2">
+                            <input type="hidden" name="id"
+                                   value="@item.Id" />
+
+                            <button name="newStatus" value="Cancelled"
+                                    class="btn btn-secondary btn-sm">
+                                İptal Et
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
