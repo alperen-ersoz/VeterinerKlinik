@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Dtos;
+using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers;
 
@@ -10,27 +11,20 @@ namespace VeterinerKlinik.Controllers;
 public class ServicesApiController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    private readonly ClinicQueryService _clinicService;
 
-    public ServicesApiController(ApplicationDbContext context)
+    public ServicesApiController(
+     ApplicationDbContext context,
+     ClinicQueryService clinicService)
     {
         _context = context;
+        _clinicService = clinicService;
     }
 
     [HttpGet]
     public async Task<ActionResult<List<ServiceDto>>> GetServices()
     {
-        var services = await _context.Services
-            .Where(s => s.IsActive)
-            .Select(s => new ServiceDto
-            {
-                Id = s.Id,
-                Name = s.Name,
-                DurationMinutes = s.DurationMinutes,
-                Price = s.Price
-            })
-            .ToListAsync();
-
-        return Ok(services);
+        return Ok(await _clinicService.GetServicesAsync());
     }
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ServiceDto>> GetService(int id)

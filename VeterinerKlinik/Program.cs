@@ -23,6 +23,31 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<AppointmentService>();
 
+builder.Services.AddScoped<VaccinationService>();
+
+builder.Services.AddScoped<ClinicQueryService>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
+builder.Services.AddAuthentication()
+    .AddBearerToken("McpBearer", options =>
+    {
+        options.BearerTokenExpiration =
+            TimeSpan.FromMinutes(30);
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpMember", policy =>
+    {
+        policy.AddAuthenticationSchemes("McpBearer");
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("Member");
+    });
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -75,5 +100,8 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+app.MapMcp("/mcp")
+    .RequireAuthorization("McpMember");
 
 app.Run();

@@ -4,6 +4,7 @@ using VeterinerKlinik.Models;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Security.Claims;
+using VeterinerKlinik.Dtos;
 
 namespace VeterinerKlinik.Services;
 
@@ -316,5 +317,95 @@ public class AppointmentService
         {
             return (false, "Eşzamanlı işlem oluştu. Tekrar deneyiniz.");
         }
+    }
+    public async Task<List<AvailableSlotDto>> GetAvailableSlotsAsync(
+    string ownerId,
+    int petId,
+    int serviceId,
+    DateOnly date)
+    {
+        var slots = new List<AvailableSlotDto>();
+
+        var petExists = await _context.Pets.AnyAsync(p =>
+            p.Id == petId &&
+            p.OwnerId == ownerId &&
+            p.IsActive);
+
+        if (!petExists)
+            return slots;
+
+        var service = await _context.Services
+            .FirstOrDefaultAsync(s =>
+                s.Id == serviceId && s.IsActive);
+
+        if (service == null)
+            return slots;
+
+        if (date < DateOnly.FromDateTime(DateTime.Today) ||
+            date > DateOnly.FromDateTime(DateTime.Today.AddYears(1)))
+        {
+            return slots;
+        }
+
+        var availabilities = await _context.VeterinarianAvailabilities
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v.User)
+            .Where(a =>
+                a.DayOfWeek == date.DayOfWeek &&
+                a.Veterinarian.IsActive &&
+                _context.VeterinarianServices.Any(vs =>
+                    vs.VeterinarianId == a.VeterinarianId &&
+                    vs.ServiceId == serviceId))
+            .ToListAsync();
+
+        var dayStart = date.ToDateTime(TimeOnly.MinValue);
+        var dayEnd = dayStart.AddDays(1);
+
+        var appointments = await _context.Appointments
+            .Where(a =>
+                a.Status != AppointmentStatus.Rejected &&
+                a.Status != AppointmentStatus.Cancelled &&
+                a.StartDateTime < dayEnd &&
+                a.StartDateTime.AddMinutes(a.DurationMinutes) > dayStart)
+            .ToListAsync();
+
+        var now = DateTime.Now;
+
+        foreach (var availability in availabilities)
+        {
+            var start = date.ToDateTime(availability.StartTime);
+            var end = date.ToDateTime(availability.EndTime);
+
+            while (start.AddMinutes(service.DurationMinutes) <= end)
+            {
+                var slotEnd = start.AddMinutes(service.DurationMinutes);
+
+                bool hasConflict = appointments.Any(a =>
+                    (a.VeterinarianId == availability.VeterinarianId ||
+                     a.PetId == petId) &&
+                    a.StartDateTime < slotEnd &&
+                    a.StartDateTime.AddMinutes(a.DurationMinutes) > start);
+
+                if (!hasConflict && start > now)
+                {
+                    slots.Add(new AvailableSlotDto
+                    {
+                        VeterinarianId = availability.VeterinarianId,
+                        VeterinarianName =
+                            availability.Veterinarian.User.FirstName + " " +
+                            availability.Veterinarian.User.LastName,
+                        StartDateTime = start,
+                        EndDateTime = slotEnd
+                    });
+                }
+
+                start = start.AddMinutes(15);
+            }
+        }
+
+        return slots
+            .OrderBy(s => s.StartDateTime)
+            .ThenBy(s => s.VeterinarianId)
+            .ToList();
     }
 }
