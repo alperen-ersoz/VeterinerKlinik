@@ -6,6 +6,7 @@ using VeterinerKlinik.Data;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using VeterinerKlinik.ViewModels;
+using VeterinerKlinik.Services;
 
 [Authorize(Roles = "Member")]
 public class PetsController : Controller
@@ -328,7 +329,9 @@ public class PetsController : Controller
     e.Id == id && e.OwnerId == CurrentUserId);
     }
     [HttpGet]
-    public async Task<IActionResult> HealthHistory(int id)
+    public async Task<IActionResult> HealthHistory(
+    int id,
+    [FromServices] VaccinationService vaccinationService)
     {
         var pet = await _context.Pets
             .FirstOrDefaultAsync(p =>
@@ -353,10 +356,8 @@ public class PetsController : Controller
                 .OrderByDescending(a => a.StartDateTime)
                 .ToListAsync(),
 
-            Vaccinations = await _context.VaccinationRecords
-                .Where(v => v.PetId == id)
-                .OrderByDescending(v => v.VaccinationDate)
-                .ToListAsync()
+            Vaccinations = await vaccinationService
+    .GetVaccinationsAsync(CurrentUserId, id)
         };
 
         return View(model);

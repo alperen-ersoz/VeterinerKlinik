@@ -14,6 +14,7 @@ namespace VeterinerKlinik.Data
         public DbSet<Pet> Pets => Set<Pet>();
         public DbSet<VaccinationRecord> VaccinationRecords => Set<VaccinationRecord>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<ClinicWorkingHour> ClinicWorkingHours { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -63,7 +64,9 @@ namespace VeterinerKlinik.Data
                 .HasForeignKey(s => s.ClinicId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-
+            modelBuilder.Entity<ClinicWorkingHour>()
+    .HasIndex(c => new { c.ClinicId, c.DayOfWeek })
+    .IsUnique();
 
         }
     }

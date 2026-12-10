@@ -65,6 +65,7 @@ public class AppointmentService
         var startTime = TimeOnly.FromDateTime(startDateTime);
         var endTime = TimeOnly.FromDateTime(endDateTime);
 
+
         if (startDateTime.Date != endDateTime.Date)
         {
             return "Randevu aynı gün içerisinde tamamlanmalıdır.";
@@ -90,6 +91,16 @@ public class AppointmentService
         a.Status != AppointmentStatus.Cancelled &&
         a.StartDateTime < endDateTime &&
         a.StartDateTime.AddMinutes(a.DurationMinutes) > startDateTime);
+
+        bool isClinicOpen = await _context.ClinicWorkingHours
+    .AnyAsync(c =>
+        c.ClinicId == service.ClinicId &&
+        c.DayOfWeek == startDateTime.DayOfWeek &&
+        c.StartTime <= startTime &&
+        c.EndTime >= endTime);
+
+        if (!isClinicOpen)
+            return "Randevu kliniğin çalışma saatleri dışında.";
 
         if (hasConflict)
         {
@@ -250,7 +261,20 @@ public class AppointmentService
 
             appointment.ExaminationNote = examinationNote.Trim();
         }
+        if (newStatus == AppointmentStatus.Approved)
+        {
+            var validationError = await ValidateAppointmentAsync(
+                appointment.Pet.OwnerId,
+                appointment.PetId,
+                appointment.ServiceId,
+                appointment.VeterinarianId,
+                appointment.StartDateTime,
+                appointment.Id,
+                appointment.DurationMinutes);
 
+            if (validationError != null)
+                return (false, validationError);
+        }
         appointment.Status = newStatus;
 
         await _context.SaveChangesAsync();
@@ -347,6 +371,14 @@ public class AppointmentService
             return slots;
         }
 
+        var clinicHours = await _context.ClinicWorkingHours
+    .FirstOrDefaultAsync(c =>
+        c.ClinicId == service.ClinicId &&
+        c.DayOfWeek == date.DayOfWeek);
+
+        if (clinicHours == null)
+            return slots;
+
         var availabilities = await _context.VeterinarianAvailabilities
             .Include(a => a.Veterinarian)
                 .ThenInclude(v => v.User)
@@ -373,8 +405,18 @@ public class AppointmentService
 
         foreach (var availability in availabilities)
         {
-            var start = date.ToDateTime(availability.StartTime);
-            var end = date.ToDateTime(availability.EndTime);
+            var effectiveStart =
+    availability.StartTime > clinicHours.StartTime
+        ? availability.StartTime
+        : clinicHours.StartTime;
+
+            var effectiveEnd =
+                availability.EndTime < clinicHours.EndTime
+                    ? availability.EndTime
+                    : clinicHours.EndTime;
+
+            var start = date.ToDateTime(effectiveStart);
+            var end = date.ToDateTime(effectiveEnd);
 
             while (start.AddMinutes(service.DurationMinutes) <= end)
             {

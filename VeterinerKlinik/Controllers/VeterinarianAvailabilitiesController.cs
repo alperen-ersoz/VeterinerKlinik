@@ -210,6 +210,18 @@ public class VeterinarianAvailabilitiesController : Controller
             ModelState.AddModelError(string.Empty,
                 "Bu çalışma saatleri mevcut programla çakışıyor.");
         }
+        var clinicHours = await _context.ClinicWorkingHours
+    .AnyAsync(c =>
+        c.DayOfWeek == availability.DayOfWeek &&
+        c.StartTime <= availability.StartTime &&
+        c.EndTime >= availability.EndTime);
+
+        if (!clinicHours)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Veteriner çalışma saatleri kliniğin çalışma saatleri içinde olmalıdır.");
+        }
     }
 
     private bool VeterinarianAvailabilityExists(int? id)

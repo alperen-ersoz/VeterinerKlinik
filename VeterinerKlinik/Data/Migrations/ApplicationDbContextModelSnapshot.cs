@@ -307,6 +307,34 @@ namespace VeterinerKlinik.Data.Migrations
                     b.ToTable("Clinics");
                 });
 
+            modelBuilder.Entity("VeterinerKlinik.Models.ClinicWorkingHour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("ClinicWorkingHours");
+                });
+
             modelBuilder.Entity("VeterinerKlinik.Models.Pet", b =>
                 {
                     b.Property<int>("Id")
@@ -569,6 +597,17 @@ namespace VeterinerKlinik.Data.Migrations
                     b.Navigation("Service");
 
                     b.Navigation("Veterinarian");
+                });
+
+            modelBuilder.Entity("VeterinerKlinik.Models.ClinicWorkingHour", b =>
+                {
+                    b.HasOne("VeterinerKlinik.Models.Clinic", "Clinic")
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Clinic");
                 });
 
             modelBuilder.Entity("VeterinerKlinik.Models.Pet", b =>

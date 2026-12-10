@@ -78,16 +78,14 @@
 
             if (!serviceId) return;
 
-            $.get('@Url.Action("GetVeterinarians", "Appointments")',
-                { serviceId: serviceId },
+            $.get('/api/services/' + serviceId + '/veterinarians',
                 function (data) {
                     if ($("#ServiceId").val() !== serviceId) return;
 
                     $.each(data, function (i, vet) {
-                        dropdown.append(new Option(vet.name, vet.id));
+                        dropdown.append(new Option(vet.fullName, vet.id));
                     });
                 });
         });
     </script>
-}
 }

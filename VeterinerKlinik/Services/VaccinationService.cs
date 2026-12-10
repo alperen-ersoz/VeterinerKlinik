@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using System.Text.Json;
+using VeterinerKlinik.Services;
+using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Services;
 
@@ -12,7 +14,16 @@ public class VaccinationService
     {
         _context = context;
     }
-
+    public async Task<List<VaccinationRecord>> GetVaccinationsAsync(
+    string ownerId, int petId)
+    {
+        return await _context.VaccinationRecords
+            .Where(v =>
+                v.PetId == petId &&
+                v.Pet.OwnerId == ownerId)
+            .OrderByDescending(v => v.VaccinationDate)
+            .ToListAsync();
+    }
     public async Task<string> GetVaccinationScheduleAsync(
         string ownerId, string petName)
     {
@@ -34,16 +45,14 @@ public class VaccinationService
 
         var pet = pets[0];
 
-        var vaccinations = await _context.VaccinationRecords
-            .Where(v => v.PetId == pet.Id)
-            .OrderByDescending(v => v.VaccinationDate)
-            .Select(v => new
-            {
-                v.VaccineName,
-                v.VaccinationDate,
-                v.NextDoseDate
-            })
-            .ToListAsync();
+        var records = await GetVaccinationsAsync(ownerId, pet.Id);
+
+        var vaccinations = records.Select(v => new
+        {
+            v.VaccineName,
+            v.VaccinationDate,
+            v.NextDoseDate
+        }).ToList();
 
         return JsonSerializer.Serialize(new
         {
