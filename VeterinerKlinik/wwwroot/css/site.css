@@ -29,3 +29,259 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+:root {
+    --clinic-red: #D92D35;
+    --clinic-red-hover: #BC222B;
+    --clinic-bg: #F5F5F7;
+    --clinic-text: #1D1D1F;
+    --clinic-muted: #6E6E73;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--clinic-bg);
+    color: var(--clinic-text);
+}
+
+h1, h2, h3 {
+    font-weight: 650;
+    letter-spacing: -0.03em;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--clinic-red);
+    --bs-btn-border-color: var(--clinic-red);
+    --bs-btn-hover-bg: var(--clinic-red-hover);
+    --bs-btn-hover-border-color: var(--clinic-red-hover);
+    --bs-btn-active-bg: var(--clinic-red-hover);
+    --bs-btn-active-border-color: var(--clinic-red-hover);
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--clinic-red);
+        box-shadow: 0 0 0 3px rgba(217, 45, 53, 0.12);
+    }
+
+a {
+    color: var(--clinic-red);
+}
+
+    a:hover {
+        color: var(--clinic-red-hover);
+    }
+
+.card {
+    border: 0;
+    border-radius: 18px;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+.navbar .nav-link:hover {
+    color: var(--clinic-red) !important;
+}
+
+.table {
+    background-color: white;
+}
+
+.clinic-hero {
+    text-align: center;
+    padding: 85px 24px;
+    background: #fff;
+    border-radius: 28px;
+    margin-top: 24px;
+}
+
+.clinic-eyebrow {
+    color: var(--clinic-red);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.clinic-hero h1 {
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+    margin: 24px 0;
+    font-weight: 700;
+}
+
+    .clinic-hero h1 span {
+        color: var(--clinic-red);
+    }
+
+.clinic-hero p {
+    max-width: 560px;
+    margin: 0 auto 30px;
+    color: var(--clinic-muted);
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.clinic-cta {
+    border-radius: 50px;
+    padding: 13px 30px;
+}
+
+.clinic-feature {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    height: 100%;
+}
+
+.clinic-feature-number {
+    color: var(--clinic-red);
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.clinic-feature h3 {
+    margin-top: 20px;
+    font-size: 23px;
+}
+
+.clinic-feature p {
+    color: var(--clinic-muted);
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+.clinic-navbar {
+    background: #fff;
+    border-bottom: 1px solid #e5e5e7;
+    padding: 16px 0;
+}
+
+    .clinic-navbar .navbar-brand {
+        color: var(--clinic-red);
+        font-size: 22px;
+    }
+
+    .clinic-navbar .nav-link {
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+    }
+
+        .clinic-navbar .nav-link:hover {
+            background: var(--clinic-bg);
+        }
+
+.clinic-footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 18px 0;
+    border-top: 1px solid #e5e5e7;
+    color: var(--clinic-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.admin-heading {
+    padding: 36px 0 24px;
+}
+
+    .admin-heading h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        margin: 12px 0;
+    }
+
+    .admin-heading p {
+        color: var(--clinic-muted);
+    }
+
+.admin-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    padding: 28px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    height: 100%;
+    text-decoration: none;
+    color: var(--clinic-text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .admin-card:hover {
+        color: var(--clinic-text);
+        border-color: var(--clinic-red);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+.admin-number {
+    color: var(--clinic-red);
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.admin-card h3 {
+    font-size: 22px;
+    margin-top: 18px;
+}
+
+.admin-card p {
+    color: var(--clinic-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.admin-link {
+    margin-top: auto;
+    color: var(--clinic-red);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.badge {
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 576px) {
+    .clinic-hero {
+        padding: 48px 18px;
+    }
+
+        .clinic-hero h1 {
+            font-size: 38px;
+        }
+
+        .clinic-hero p {
+            font-size: 16px;
+        }
+
+    .clinic-feature,
+    .admin-card {
+        padding: 24px;
+    }
+}
+.clinic-back {
+    background: transparent;
+    color: var(--clinic-muted);
+    font-size: 14px;
+    padding: 8px 0;
+}
+
+    .clinic-back:hover {
+        color: var(--clinic-red);
+    }

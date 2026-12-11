@@ -1,8 +1,91 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="clinic-hero">
+
+    <span class="clinic-eyebrow">
+        VETERİNER KLİNİĞİ
+    </span>
+
+    <h1>
+        Sizin görebileceğiniz özen.<br />
+        <span>Onların hissedebileceği şefkat.</span>
+    </h1>
+
+    <p>
+        Randevularınızı planlayın, evcil hayvanlarınızın
+        sağlık geçmişini ve aşı takvimini tek bir yerden takip edin.
+    </p>
+
+    @if (User.IsInRole("Member"))
+    {
+        <a asp-controller="Appointments"
+           asp-action="Create"
+           class="btn btn-primary clinic-cta">
+            Randevu Oluştur
+        </a>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-primary clinic-cta">
+            Yönetim Paneli
+        </a>
+    }
+    else if (User.IsInRole("Veterinarian"))
+    {
+        <a asp-controller="AppointmentManagement"
+           asp-action="Index"
+           class="btn btn-primary clinic-cta">
+            Randevu Yönetimi
+        </a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-area="Identity"
+           asp-page="/Account/Register"
+           class="btn btn-primary clinic-cta">
+            Hemen Başlayın
+        </a>
+    }
+
+</section>
+
+<section class="row g-4 mt-2 mb-5">
+
+    <div class="col-md-4">
+        <div class="clinic-feature">
+            <span class="clinic-feature-number">01</span>
+            <h3>Online Randevu</h3>
+            <p>
+                Uygun veterineri ve zamanı seçerek
+                randevunuzu kolayca oluşturun.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="clinic-feature">
+            <span class="clinic-feature-number">02</span>
+            <h3>Sağlık Geçmişi</h3>
+            <p>
+                Evcil hayvanlarınızın muayene kayıtlarına
+                tek bir yerden ulaşın.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="clinic-feature">
+            <span class="clinic-feature-number">03</span>
+            <h3>Aşı Takibi</h3>
+            <p>
+                Geçmiş aşıları ve yaklaşan aşı
+                tarihlerini takip edin.
+            </p>
+        </div>
+    </div>
+
+</section>

@@ -4,49 +4,41 @@
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<h1>Aşı Kaydı Detayları</h1>
 
 <div>
-    <h4>VaccinationRecord</h4>
+    <h4>Aşı Bilgileri</h4>
     <hr />
     <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PetId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PetId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.VaccineName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.VaccineName)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.VaccinationDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.VaccinationDate)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NextDoseDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NextDoseDate)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Pet)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Pet)
-        </dd>
-    </dl>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.VaccineName)
+    </dt>
+    <dd class="col-sm-10">
+        @Html.DisplayFor(model => model.VaccineName)
+    </dd>
+<dt class="col-sm-2">
+    @Html.DisplayNameFor(model => model.VaccinationDate)
+</dt>
+<dd class="col-sm-10">
+    @Html.DisplayFor(model => model.VaccinationDate)
+</dd>
+
+<dt class="col-sm-2">
+    @Html.DisplayNameFor(model => model.NextDoseDate)
+</dt>
+<dd class="col-sm-10">
+    @Html.DisplayFor(model => model.NextDoseDate)
+</dd>
+
+<dt class="col-sm-2">
+    Hayvan
+</dt>
+<dd class="col-sm-10">
+    @Model.Pet.Name
+</dd>
+</dl>
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Düzenle</a> |
+    <a asp-action="Index">Listeye Dön</a>
 </div>

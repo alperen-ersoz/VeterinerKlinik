@@ -17,6 +17,20 @@ public static class DbInitializer
             });
 
             await context.SaveChangesAsync();
+            var newClinic = await context.Clinics.FirstAsync();
+
+            for (int day = 1; day <= 6; day++)
+            {
+                context.ClinicWorkingHours.Add(new ClinicWorkingHour
+                {
+                    ClinicId = newClinic.Id,
+                    DayOfWeek = (DayOfWeek)day,
+                    StartTime = new TimeOnly(9, 0),
+                    EndTime = new TimeOnly(18, 0)
+                });
+            }
+
+            await context.SaveChangesAsync();
         }
 
         var clinic = await context.Clinics.FirstAsync();

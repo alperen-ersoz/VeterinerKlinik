@@ -1,0 +1,27 @@
+﻿@model VeterinerKlinik.Models.AppointmentStatus
+
+@{
+    var (label, cssClass) = Model switch
+    {
+        AppointmentStatus.Pending =>
+            ("Onay Bekliyor", "text-bg-warning"),
+
+        AppointmentStatus.Approved =>
+            ("Onaylandı", "text-bg-success"),
+
+        AppointmentStatus.Rejected =>
+            ("Reddedildi", "text-bg-danger"),
+
+        AppointmentStatus.Completed =>
+            ("Tamamlandı", "text-bg-primary"),
+
+        AppointmentStatus.Cancelled =>
+            ("İptal Edildi", "text-bg-secondary"),
+
+        _ => ("Bilinmiyor", "text-bg-secondary")
+    };
+}
+
+<span class="badge rounded-pill @cssClass">
+    @label
+</span>

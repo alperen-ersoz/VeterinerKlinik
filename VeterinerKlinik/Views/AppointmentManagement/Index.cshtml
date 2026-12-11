@@ -51,7 +51,9 @@
                 <td>
                     @item.StartDateTime.ToString("dd.MM.yyyy HH:mm")
                 </td>
-                <td>@item.Status</td>
+                <td>
+                    <partial name="_AppointmentStatus" model="item.Status" />
+                </td>
                 <td>
                     @if (item.Status == AppointmentStatus.Pending)
                     {

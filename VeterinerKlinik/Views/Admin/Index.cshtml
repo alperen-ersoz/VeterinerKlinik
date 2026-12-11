@@ -2,36 +2,72 @@
     ViewData["Title"] = "Yönetim Paneli";
 }
 
-<h1>Yönetim Paneli</h1>
-<p>Veteriner kliniği yönetim paneline hoş geldiniz.</p>
+<section class="admin-heading">
+    <span class="clinic-eyebrow">YÖNETİM MERKEZİ</span>
+    <h1>Yönetim Paneli.</h1>
+    <p>Kliniğinizin tüm işlemlerini tek bir yerden yönetin.</p>
+</section>
 
-<a asp-controller="Services"
-   asp-action="Index"
-   class="btn btn-primary">
-    Hizmet Yönetimi
-</a>
-<a asp-controller="Veterinarians"
-   asp-action="Index"
-   class="btn btn-primary">
-    Veteriner Yönetimi
-</a>
-<a asp-controller="VeterinarianAvailabilities"
-   asp-action="Index"
-   class="btn btn-primary">
-    Çalışma Saatleri Yönetimi
-</a>
-<a asp-controller="AppointmentManagement"
-   asp-action="Index"
-   class="btn btn-primary">
-    Randevu Yönetimi
-</a>
-<a asp-controller="VaccinationRecords"
-   asp-action="Index"
-   class="btn btn-primary">
-    Aşı Yönetimi
-</a>
-<a asp-controller="ClinicWorkingHours"
-   asp-action="Index"
-   class="btn btn-primary">
-    Klinik Çalışma Saatleri
-</a>
+<div class="row g-4 mb-5">
+
+    <div class="col-md-6 col-lg-4">
+        <a asp-controller="Services" asp-action="Index"
+           class="admin-card">
+            <span class="admin-number">01</span>
+            <h3>Hizmetler</h3>
+            <p>Hizmetleri, ücretleri ve süreleri düzenleyin.</p>
+            <span class="admin-link">Yönet →</span>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a asp-controller="Veterinarians" asp-action="Index"
+           class="admin-card">
+            <span class="admin-number">02</span>
+            <h3>Veterinerler</h3>
+            <p>Veterinerleri ve uzmanlık alanlarını yönetin.</p>
+            <span class="admin-link">Yönet →</span>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a asp-controller="VeterinarianAvailabilities"
+           asp-action="Index" class="admin-card">
+            <span class="admin-number">03</span>
+            <h3>Veteriner Saatleri</h3>
+            <p>Veterinerlerin çalışma planlarını düzenleyin.</p>
+            <span class="admin-link">Yönet →</span>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a asp-controller="ClinicWorkingHours"
+           asp-action="Index" class="admin-card">
+            <span class="admin-number">04</span>
+            <h3>Klinik Saatleri</h3>
+            <p>Açılış ve kapanış saatlerini belirleyin.</p>
+            <span class="admin-link">Yönet →</span>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a asp-controller="AppointmentManagement"
+           asp-action="Index" class="admin-card">
+            <span class="admin-number">05</span>
+            <h3>Randevular</h3>
+            <p>Randevu taleplerini inceleyin ve yönetin.</p>
+            <span class="admin-link">Yönet →</span>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <a asp-controller="VaccinationRecords"
+           asp-action="Index" class="admin-card">
+            <span class="admin-number">06</span>
+            <h3>Aşı Kayıtları</h3>
+            <p>Aşı geçmişini ve aşı takvimlerini yönetin.</p>
+            <span class="admin-link">Yönet →</span>
+        </a>
+    </div>
+
+</div>

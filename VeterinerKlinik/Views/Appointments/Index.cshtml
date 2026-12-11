@@ -54,30 +54,8 @@
                     @item.StartDateTime.ToString("dd.MM.yyyy HH:mm")
                 </td>
                 <td>@item.DurationMinutes dk</td>
-                <td>@item.Price.ToString("F2") TL</td>
                 <td>
-                    @switch (item.Status.ToString())
-                    {
-                        case "Pending":
-                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
-                            break;
-
-                        case "Approved":
-                            <span class="badge bg-success">Onaylandı</span>
-                            break;
-
-                        case "Rejected":
-                            <span class="badge bg-danger">Reddedildi</span>
-                            break;
-
-                        case "Completed":
-                            <span class="badge bg-primary">Tamamlandı</span>
-                            break;
-
-                        case "Cancelled":
-                            <span class="badge bg-secondary">İptal Edildi</span>
-                            break;
-                    }
+                    <partial name="_AppointmentStatus" model="item.Status" />
                 </td>
                 <td>
                     @if (item.StartDateTime > DateTime.Now &&

@@ -1,10 +1,10 @@
 @model IEnumerable<VeterinerKlinik.Models.VaccinationRecord>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Aşı Kayıtları";
 }
 
-<h1>Index</h1>
+<h1>Aşı Kayıtları</h1>
 
 <p>
     <a asp-action="Create">Create New</a>
@@ -24,9 +24,7 @@
             <th>
                 @Html.DisplayNameFor(model => model.NextDoseDate)
             </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Pet)
-            </th>
+            <th>Hayvan</th>
             <th></th>
         </tr>
     </thead>
@@ -45,9 +43,9 @@
             <td>
                 @Html.DisplayFor(model => item.NextDoseDate)
             </td>
-            <td>
-                @Html.DisplayFor(model => item.Pet)
-            </td>
+                <td>
+                    @item.Pet.Name
+                </td>
             <td>
                 <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                 <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
